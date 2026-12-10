@@ -4,6 +4,7 @@
  * Dates are read in Australia/Melbourne time (not the visitor's own time zone).
  *
  *   now \u2013 17 Dec 2026 (11:59 pm)  -> "Now booking January jobs" (top bar + mobile bar only)
+ *   16 Dec 2026 onwards          -> response-time promises soften ("Quotes may be slower over the break") so we never overpromise
  *   18 Dec 2026 \u2013 3 Jan 2027      -> "Team on break" messages (bars, form lines, final sections, response-time promises)
  *   from 4 Jan 2027               -> script does nothing (everything is back to the page's own content)
  *
@@ -19,6 +20,7 @@
   var TZ = 'Australia/Melbourne';
   var BOOKING_UNTIL = '2026-12-17';   // last day of the "now booking" message (inclusive, i.e. until 11:59 pm Melbourne time)
   var BREAK_FROM    = '2026-12-18';   // first day of the break
+  var PROMISES_FROM = '2026-12-16';   // from this day the response-time promises (under the Submit button + elsewhere) soften, 2 days before the break
   var BREAK_UNTIL   = '2027-01-03';   // last day of the break (inclusive). From the next day everything reverts.
   var BUTTON_LABEL  = 'Get my price';
 
@@ -66,28 +68,27 @@
     return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   }
 
-  var state = 'off', today = '';
+  var state = 'off', today = '', softenPromises = false;
   try {
     today = melbourneToday();
     if (today <= BOOKING_UNTIL) state = 'booking';
     else if (today >= BREAK_FROM && today <= BREAK_UNTIL) state = 'break';
-  } catch (e) { state = 'off'; }
+    softenPromises = (today >= PROMISES_FROM && today <= BREAK_UNTIL);
+  } catch (e) { state = 'off'; softenPromises = false; }
 
   if (state === 'off') return;           // from 4 Jan: touch nothing
   var T = TEXT[state];
+  var TB = TEXT['break'];                // promise wording is always the break wording
 
   function run() {
     /* 1. top bar text */
     var topBar = document.getElementById('top-bar');
     if (topBar) topBar.textContent = T.bar;
 
-    /* 2. break period only: form lines, final sections and response-time promises */
+    /* 2. break period only: form line and final sections */
     if (state === 'break') {
       var note = document.getElementById('form-note');            /* small grey line under the form heading */
       if (note && T.form) note.textContent = T.form;
-
-      var pr = document.getElementById('form-promise');           /* line under the Submit button */
-      if (pr && T.promise) pr.textContent = T.promise;
 
       var ch = document.getElementById('cta-heading');            /* outdoor + roofing final section (other pages have no #cta-heading / #cta-lead) */
       var cl = document.getElementById('cta-lead');
@@ -96,10 +97,16 @@
         if (key && T.ctaHead[key]) ch.textContent = T.ctaHead[key];
         if (cl && key && T.ctaHead[key]) { cl.textContent = T.ctaLead; cl.hidden = false; }
       }
+    }
+
+    /* 2b. from 16 Dec: response-time promises (so we never overpromise before or during the break) */
+    if (softenPromises) {
+      var pr = document.getElementById('form-promise');           /* line under the Submit button */
+      if (pr && TB.promise) pr.textContent = TB.promise;
 
       /* 2a. every other "2 business hours / 48 hours" promise in the visible page text.
          Only exact response-time sentences are replaced; meta tags, scripts and structured data are not touched. */
-      var SLOWER = T.slower;
+      var SLOWER = TB.slower;
       var RULES = [
         [/ and we['\u2019]ll be in touch as soon as we can during business hours, with a written quote within 48 hours\./g, '. ' + SLOWER + '.'],
         [/, a call as soon as we can during business hours, and a written quote within 48 hours\./g, '. ' + SLOWER + '.'],

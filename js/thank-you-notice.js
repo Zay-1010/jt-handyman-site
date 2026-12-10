@@ -2,8 +2,8 @@
  * JT Handyman Solutionz – Christmas wording for thank-you-quote.html
  * Same Melbourne-time dates as js/christmas-notice.js. Edit dates / wording here only.
  *   up to 15 Dec 2026        -> page's normal wording (untouched)
- *   16 – 17 Dec 2026         -> "We close for Christmas on 18 Dec"
- *   18 Dec 2026 – 3 Jan 2027 -> "We're closed until 4 Jan"
+ *   16 – 17 Dec 2026         -> "Tradies on break from 18 Dec, office still looking after enquiries"
+ *   18 Dec 2026 – 3 Jan 2027 -> "Tradies on break until 3 Jan, office still looking after enquiries"
  *   from 4 Jan 2027          -> normal wording again (script does nothing)
  * Only changes #ty-lede and #ty-step2. Does not touch the tracking script on the page.
  */
@@ -16,12 +16,12 @@
 
   var TEXT = {
     lastdays: {
-      lede:  'We&rsquo;ve got your job brief and will be in touch as soon as we can. We close for Christmas on 18 Dec, so if we can&rsquo;t reach you before then, we&rsquo;ll be in touch from 4 Jan.',
-      step2: '<strong>We contact you.</strong> We&rsquo;ll be in touch as soon as we can. If we can&rsquo;t get to you before we close on 18 Dec, we&rsquo;ll reach out from 4 Jan.'
+      lede:  'We&rsquo;ve got your job brief. Our tradies are on a break from 18 Dec, but our office team is still looking after enquiries, so we&rsquo;ll be in touch. Quotes may be slower over the break.',
+      step2: '<strong>We contact you.</strong> Our office team is looking after enquiries over the break, so we&rsquo;ll be in touch. Quotes may be slower than usual.'
     },
     closed: {
-      lede:  'We&rsquo;re closed until 4 Jan. We&rsquo;ve got your job brief and will be in touch when we&rsquo;re back, to lock in an early January start.',
-      step2: '<strong>We contact you.</strong> We&rsquo;re closed until 4 Jan, so we&rsquo;ll be in touch when we&rsquo;re back.'
+      lede:  'We&rsquo;ve got your job brief. Our tradies are on a break until 3 Jan, but our office team is still looking after enquiries, so we&rsquo;ll be in touch. Quotes may be slower over the break.',
+      step2: '<strong>We contact you.</strong> Our office team is looking after enquiries over the break, so we&rsquo;ll be in touch. Quotes may be slower than usual.'
     }
   };
 
