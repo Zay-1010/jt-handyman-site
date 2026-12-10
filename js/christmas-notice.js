@@ -1,68 +1,67 @@
 /*!
- * JT Handyman Solutionz – temporary Christmas notice
+ * JT Handyman Solutionz \u2013 holiday-period messaging
  * ONE shared file: every landing page loads this, so dates and wording live only here.
  * Dates are read in Australia/Melbourne time (not the visitor's own time zone).
  *
- *   up to 17 Dec 2026       -> "Booking now" messages
- *   18 Dec 2026 – 3 Jan 2027 -> "Closed" messages
- *   from 4 Jan 2027          -> script does nothing (original top bar / form note, no mobile bar)
+ *   now \u2013 17 Dec 2026 (11:59 pm)  -> "Now booking January jobs" (top bar + mobile bar only)
+ *   18 Dec 2026 \u2013 3 Jan 2027      -> "Team on break" messages (bars, form lines, final sections, response-time promises)
+ *   from 4 Jan 2027               -> script does nothing (everything is back to the page's own content)
  *
- * It only touches: #top-bar, #form-note, and a bottom bar it creates itself (#xmas-bar).
- * It never touches the callback form fields, the Zapier webhook, GTM / gtag, the estimator iframe or the ticker.
+ * It only touches: #top-bar, #form-note, #form-promise, #cta-heading / #cta-lead (outdoor + roofing pages),
+ * the response-time sentences in the page text, and a bottom bar it creates itself (#xmas-bar).
+ * It never touches the callback form fields, the Zapier webhook, GTM / gtag, RedTrack, the estimator iframe or the ticker.
+ * If JavaScript fails, the page simply keeps its normal content.
  */
 (function () {
   'use strict';
 
   /* ================= SETTINGS (edit dates / wording here only) ================= */
   var TZ = 'Australia/Melbourne';
-  var BOOKING_UNTIL = '2026-12-17';   // last day of the "booking now" message (inclusive)
-  var CLOSED_FROM   = '2026-12-18';   // first day closed
-  var CLOSED_UNTIL  = '2027-01-03';   // last day closed (inclusive). From the next day everything reverts.
+  var BOOKING_UNTIL = '2026-12-17';   // last day of the "now booking" message (inclusive, i.e. until 11:59 pm Melbourne time)
+  var BREAK_FROM    = '2026-12-18';   // first day of the break
+  var BREAK_UNTIL   = '2027-01-03';   // last day of the break (inclusive). From the next day everything reverts.
+  var BUTTON_LABEL  = 'Get my price';
 
   var TEXT = {
-    booking: {
-      bar:    'Booking now for jobs before our Christmas break (18 Dec)',
-      mobile: 'Booking jobs before 18 Dec',
-      form:   'Booking now for jobs before 18 Dec',
-      ctaHead: 'Ready to get your outdoor space sorted before Christmas?',
-      ctaLead: 'Repairs and restorations: booking now ahead of our 18 Dec break. Planning a new deck or pergola? Send us your job brief to discuss an early January start.'
+    booking: {                         // now \u2013 17 Dec: bars only
+      bar:    'Now booking January jobs \u00b7 Send your request today',
+      mobile: 'Now booking January jobs'
     },
-    closed: {
-      bar:    'Closed 18 Dec – 3 Jan · Send your request and we’ll reply from 4 Jan',
-      mobile: 'Closed 18 Dec–3 Jan · Reply 4 Jan',
-      form:   'We’re on a break until 3 Jan. Send your request and we’ll reply from 4 Jan.',
-      promise: 'We’re closed until 4 Jan. Submit your request now to lock in an early January start.',
-      ctaHead: 'Planning outdoor work for the new year?',
-      ctaLead: 'We’re closed from 18 Dec to 3 Jan. You can still send us your request or job brief, and our team will get back to you from 4 Jan.'
+    break: {                           // 18 Dec \u2013 3 Jan
+      bar:    'Tradies on break 18 Dec \u2013 3 Jan \u00b7 Still taking quote requests',
+      mobile: 'Tradies on break \u00b7 Requests open',
+      form:   'Our tradies are on a break from 18 Dec to 3 Jan, but we\u2019re still taking quote requests.',   // line under the form heading
+      promise: 'Quotes may be slower over the break. Submit now to lock in an early January start.',  // line under the Submit button
+      slower: 'Quotes may be slower over the break',            // replaces the "2 business hours / 48 hours" sentences elsewhere on the page
+      ctaLead: 'Our tradies are on a break from 18 Dec to 3 Jan, but you can still send us your request or job brief and we\u2019ll be in touch.',
+      ctaHead: {                                                 // final-section heading, by page (data-xmas-cta on the <h2>)
+        outdoor: 'Planning outdoor work for the new year?',
+        roofing: 'Planning roof or gutter repairs for the new year?'
+      }
     }
   };
-  // Last working day(s) before the break: the "2 business hours / 48 hours" promise can't be kept, so the line under the form changes.
-  // Change PROMISE_STOPS_FROM to start this earlier (e.g. '2026-12-15'). It runs up to BOOKING_UNTIL.
-  var PROMISE_STOPS_FROM = '2026-12-16';
-  var PROMISE_LAST_DAYS = 'We close for Christmas on 18 Dec. Submit your request now to lock in an early January start.';
-  var BUTTON_LABEL = 'Get my price';
 
-  /* ===== TEST-DATE OVERRIDE (temporary — delete this whole block before you go live) =====
-   * Preview any date by adding ?xmas=YYYY-MM-DD to a page URL, e.g.
-   *   /plumbing.html?xmas=2026-12-10   -> "booking now" state
-   *   /plumbing.html?xmas=2026-12-20   -> "closed" state
-   *   /plumbing.html?xmas=2027-01-05   -> back to normal (original text, no mobile bar)
-   * The chosen test date sticks while you click around that tab. Use ?xmas=reset to clear it.
+  /* ===== PREVIEW DATE (for testing; harmless to leave in) =====
+   * Add ?preview_date=YYYY-MM-DD to any page URL to see that day's messaging, e.g.
+   *   /plumbing.html?preview_date=2026-12-12   -> "now booking" state
+   *   /plumbing.html?preview_date=2026-12-20   -> break state
+   *   /plumbing.html?preview_date=2027-01-05   -> back to normal (page's own content)
+   * The chosen date sticks while you click around in that browser tab. Use ?preview_date=reset to clear it.
    */
-  var TEST_OVERRIDE = (function () {
+  var PREVIEW_DATE = (function () {
     try {
-      var m = /[?&]xmas=([^&#]*)/.exec(window.location.search);
+      var m = /[?&]preview_date=([^&#]*)/.exec(window.location.search);
       if (m) {
-        if (m[1] === 'reset') { sessionStorage.removeItem('jt_xmas_test'); return null; }
-        if (/^\d{4}-\d{2}-\d{2}$/.test(m[1])) { sessionStorage.setItem('jt_xmas_test', m[1]); return m[1]; }
+        if (m[1] === 'reset') { sessionStorage.removeItem('jt_preview_date'); return null; }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(m[1])) { sessionStorage.setItem('jt_preview_date', m[1]); return m[1]; }
       }
-      return sessionStorage.getItem('jt_xmas_test');
+      return sessionStorage.getItem('jt_preview_date');
     } catch (e) { return null; }
   })();
-  /* ===== END TEST-DATE OVERRIDE ===== */
+  /* ===== END PREVIEW DATE ===== */
 
   function melbourneToday() {
-    if (typeof TEST_OVERRIDE !== 'undefined' && TEST_OVERRIDE) return TEST_OVERRIDE;
+    if (PREVIEW_DATE) return PREVIEW_DATE;
     // en-CA gives YYYY-MM-DD, which compares correctly as plain text
     return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   }
@@ -71,7 +70,7 @@
   try {
     today = melbourneToday();
     if (today <= BOOKING_UNTIL) state = 'booking';
-    else if (today >= CLOSED_FROM && today <= CLOSED_UNTIL) state = 'closed';
+    else if (today >= BREAK_FROM && today <= BREAK_UNTIL) state = 'break';
   } catch (e) { state = 'off'; }
 
   if (state === 'off') return;           // from 4 Jan: touch nothing
@@ -82,19 +81,47 @@
     var topBar = document.getElementById('top-bar');
     if (topBar) topBar.textContent = T.bar;
 
-    /* 2. small grey line under the form heading */
-    var note = document.getElementById('form-note');
-    if (note) note.textContent = T.form;
+    /* 2. break period only: form lines, final sections and response-time promises */
+    if (state === 'break') {
+      var note = document.getElementById('form-note');            /* small grey line under the form heading */
+      if (note && T.form) note.textContent = T.form;
 
-    /* 2a. promise line under the Submit button (normal wording lives in the page; only the closed period changes it) */
-    var pr = document.getElementById('form-promise'); if (pr) {
-      if (state === 'booking' && today >= PROMISE_STOPS_FROM) pr.textContent = PROMISE_LAST_DAYS;
-      else if (T.promise) pr.textContent = T.promise;
+      var pr = document.getElementById('form-promise');           /* line under the Submit button */
+      if (pr && T.promise) pr.textContent = T.promise;
+
+      var ch = document.getElementById('cta-heading');            /* outdoor + roofing final section (other pages have no #cta-heading / #cta-lead) */
+      var cl = document.getElementById('cta-lead');
+      if (ch) {
+        var key = ch.getAttribute('data-xmas-cta');
+        if (key && T.ctaHead[key]) ch.textContent = T.ctaHead[key];
+        if (cl && key && T.ctaHead[key]) { cl.textContent = T.ctaLead; cl.hidden = false; }
+      }
+
+      /* 2a. every other "2 business hours / 48 hours" promise in the visible page text.
+         Only exact response-time sentences are replaced; meta tags, scripts and structured data are not touched. */
+      var SLOWER = T.slower;
+      var RULES = [
+        [/ and we['\u2019]ll be in touch as soon as we can during business hours, with a written quote within 48 hours\./g, '. ' + SLOWER + '.'],
+        [/, a call as soon as we can during business hours, and a written quote within 48 hours\./g, '. ' + SLOWER + '.'],
+        [/We['\u2019]ll be in touch (?:within 2 business hours|as soon as we can during business hours), with a written quote within 48 hours\./g, SLOWER + '.']
+      ];
+      try {
+        var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+          acceptNode: function (n) {
+            var p = n.parentNode && n.parentNode.nodeName;
+            if (p === 'SCRIPT' || p === 'STYLE' || p === 'NOSCRIPT' || p === 'TEXTAREA') return NodeFilter.FILTER_REJECT;
+            return /48 hours/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+          }
+        });
+        var nodes = [], nd;
+        while ((nd = walker.nextNode())) nodes.push(nd);
+        nodes.forEach(function (n) {
+          var v = n.nodeValue;
+          for (var i = 0; i < RULES.length; i++) v = v.replace(RULES[i][0], RULES[i][1]);
+          if (v !== n.nodeValue) n.nodeValue = v;
+        });
+      } catch (e) { /* leave the page's own wording */ }
     }
-
-    /* 2b. outdoor-construction page final CTA (other pages have no #cta-heading / #cta-lead, so this is skipped there) */
-    var ch = document.getElementById('cta-heading'); if (ch && T.ctaHead) ch.textContent = T.ctaHead;
-    var cl = document.getElementById('cta-lead');    if (cl && T.ctaLead) { cl.textContent = T.ctaLead; cl.hidden = false; }
 
     /* 3. styles (sticky top bar on desktop, bottom bar on mobile) */
     var css = ''
