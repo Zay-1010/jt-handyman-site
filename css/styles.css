@@ -369,8 +369,8 @@ h3{ font-size:1.15rem; text-transform:none; }
   .panel, .hero-grid{ gap:32px; }
   .grid-4{ grid-template-columns:1fr 1fr; }
 }
-/* Hero "Get a Rough Estimate" button: solid white, red on hover */
-.hero2 .choice .btn.btn-alt { background:#fff; border-color:#e7161f; color:#e7161f; }
+/* Hero "Get a Rough Estimate" button: white with red text, solid red on hover */
+.hero2 .choice .btn.btn-alt { background:#fff !important; border:2px solid #e7161f !important; color:#e7161f !important; }
 .hero2 .choice .btn.btn-alt:hover,
 .hero2 .choice .btn.btn-alt:focus-visible,
-.hero2 .choice .btn.btn-alt:active { background:#e7161f; border-color:#e7161f; color:#fff; }
+.hero2 .choice .btn.btn-alt:active { background:#e7161f !important; border-color:#e7161f !important; color:#fff !important; }
