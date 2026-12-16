@@ -369,3 +369,8 @@ h3{ font-size:1.15rem; text-transform:none; }
   .panel, .hero-grid{ gap:32px; }
   .grid-4{ grid-template-columns:1fr 1fr; }
 }
+/* Hero "Get a Rough Estimate" button: solid white, red on hover */
+.hero2 .choice .btn.btn-alt { background:#fff; border-color:#e7161f; color:#e7161f; }
+.hero2 .choice .btn.btn-alt:hover,
+.hero2 .choice .btn.btn-alt:focus-visible,
+.hero2 .choice .btn.btn-alt:active { background:#e7161f; border-color:#e7161f; color:#fff; }
