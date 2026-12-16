@@ -342,6 +342,19 @@ app.get('/api/recent-jobs', async (req, res) => {
   }
 });
 
+// ServiceM8 ignores $orderby and $top, so we ask for jobs edited since a date
+// ($filter is supported) and sort/trim them ourselves.
+function smDate(daysAgo) {
+  return new Date(Date.now() - daysAgo * 86400000).toISOString().slice(0, 19).replace('T', ' ');
+}
+
+async function fetchJobsEditedSince(apiKey, days) {
+  const url = 'https://api.servicem8.com/api_1.0/job.json' +
+    '?$filter=' + encodeURIComponent(`edit_date gt '${smDate(days)}'`);
+  const r = await fetchWithTimeout(url, { headers: { 'X-API-Key': apiKey, 'Accept': 'application/json' } });
+  return r.ok ? r.json() : null;
+}
+
 app.get('/api/jobs', async (req, res) => {
   const API_KEY = process.env.SERVICEM8_API_KEY;
   if (!API_KEY) return res.status(500).json({ error: 'Missing SERVICEM8_API_KEY in .env' });
@@ -351,22 +364,30 @@ app.get('/api/jobs', async (req, res) => {
     return res.json({ jobs: tickerCache });
   }
 
+  const toDate = str => new Date(str.replace(' ', 'T'));
+  const isDone = job =>
+    job.completion_date &&
+    job.completion_date !== '0000-00-00 00:00:00' &&
+    job.generated_job_id !== 'SAMPLE' &&
+    toDate(job.completion_date) <= new Date();
+
   try {
-    const url = 'https://api.servicem8.com/api_1.0/job.json' +
-      '?$orderby=' + encodeURIComponent('edit_date desc') + '&$top=60';
-    const smResponse = await fetchWithTimeout(url, { headers: { 'X-API-Key': API_KEY, 'Accept': 'application/json' } });
-    if (!smResponse.ok) return res.status(502).json({ error: 'Failed to fetch jobs from ServiceM8' });
+    // Recent window first; widen it if it gives us too few completed jobs (e.g. over the break)
+    let jobs = await fetchJobsEditedSince(API_KEY, 45);
+    let done = jobs ? jobs.filter(isDone) : [];
+    if (done.length < 8) {
+      jobs = await fetchJobsEditedSince(API_KEY, 365);
+      done = jobs ? jobs.filter(isDone) : [];
+    }
+    if (!jobs) return res.status(502).json({ error: 'Failed to fetch jobs from ServiceM8' });
 
-    const jobs = await smResponse.json();
-
-    const safeJobs = jobs
-      .filter(job => job.completion_date && job.completion_date !== '0000-00-00 00:00:00' && job.generated_job_id !== 'SAMPLE')
-      .sort((a, b) => new Date(b.completion_date) - new Date(a.completion_date))
-      .slice(0, 8)
+    const safeJobs = done
+      .sort((a, b) => toDate(b.completion_date) - toDate(a.completion_date))
+      .slice(0, 10)
       .map(job => ({
         category: guessTrade(job.work_done_description || job.job_description),
         suburb: job.geo_city || 'Melbourne',
-        date: new Date(job.completion_date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })
+        date: toDate(job.completion_date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })
       }));
 
     tickerCache = safeJobs;
