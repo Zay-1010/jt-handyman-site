@@ -30,12 +30,12 @@
       mobile: 'Now booking January jobs'
     },
     break: {                           // 18 Dec \u2013 3 Jan
-      bar:    'Tradies on break 18 Dec \u2013 3 Jan \u00b7 Still taking quote requests',
+      bar:    'Tradies on break 18 Dec \u2013 3 Jan \u00b7 Now booking January jobs',
       mobile: 'Tradies on break \u00b7 Requests open',
-      form:   'Our tradies are on a break from 18 Dec to 3 Jan, but we\u2019re still taking quote requests.',   // line under the form heading
+      form:   'Our tradies are on break from 18 Dec to 3 Jan, but we\u2019re booking January jobs now. Send your request and get your spot in early.',   // line under the form heading
       promise: 'Quotes may be slower over the break. Submit now to lock in an early January start.',  // line under the Submit button
       slower: 'Quotes may be slower over the break',            // replaces the "2 business hours / 48 hours" sentences elsewhere on the page
-      ctaLead: 'Our tradies are on a break from 18 Dec to 3 Jan, but you can still send us your request or job brief and we\u2019ll be in touch.',
+      ctaLead: 'Our tradies are on break from 18 Dec to 3 Jan, but you can still send us your request or job brief and we\u2019ll be in touch.',
       ctaHead: {                                                 // final-section heading, by page (data-xmas-cta on the <h2>)
         outdoor: 'Planning outdoor work for the new year?',
         roofing: 'Planning roof or gutter repairs for the new year?'
