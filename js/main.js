@@ -216,3 +216,22 @@ function fireRedTrackClick() {
     fetch('https://track.jthandymansolutionz.com.au/click?clickid=' + encodeURIComponent(clickId), { mode: 'no-cors' });
   } catch (e) {}
 }
+
+// ============================================
+// Optional photo upload on the callback ("Job Brief") form
+// ============================================
+// Loads js/photo-upload.js on pages that have the callback form. That script
+// switches itself on from 4 Jan 2027 (Melbourne time); add ?photos=on to a
+// page URL to preview it before then.
+(function () {
+  function loadPhotoUpload() {
+    if (!document.querySelector('form[id^="callbackForm"]')) return;
+    var s = document.createElement('script');
+    s.src = '/js/photo-upload.js';
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadPhotoUpload);
+  else loadPhotoUpload();
+})();
+
