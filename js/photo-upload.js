@@ -38,9 +38,9 @@
   var ENDPOINT = '/api/brief-upload';
   var HOOK_MATCH = 'hooks.zapier.com/hooks/catch/';
   var TEXT = {
-    label: 'Add photos (optional)',
-    hint: 'A few clear photos of the job help us quote faster. Up to ' + MAX_PHOTOS + ' photos.',
-    tooMany: 'Only the first ' + MAX_PHOTOS + ' photos will be sent.',
+    label: 'Add job photos for a faster quote (optional)',
+    button: 'Add photos',
+    tooMany: 'You can add up to ' + MAX_PHOTOS + ' photos. Remove one to add another.',
     notImage: 'Please choose photos (JPG, PNG or similar).',
     sending: 'Uploading photos…'
   };
@@ -74,28 +74,37 @@
     var st = document.createElement('style');
     st.id = 'jt-photo-style';
     st.appendChild(document.createTextNode(
-      '.jt-photo-field{margin:6px 0 14px}' +
-      '.jt-photo-field label{display:block;font-size:.85rem;font-weight:700;margin:0 0 3px}' +
-      '.jt-photo-field .jt-photo-hint{display:block;font-size:.78rem;color:#5a6472;margin:0 0 7px;line-height:1.35}' +
-      '.jt-photo-field input[type=file]{width:100%;font-size:.88rem;padding:9px;border:1.5px dashed #c9ced6;border-radius:6px;background:#fafafa;box-sizing:border-box}' +
-      '.jt-photo-field .jt-photo-list{font-size:.8rem;color:#3a4350;margin:6px 0 0;line-height:1.4;word-break:break-word}' +
-      '.jt-photo-field .jt-photo-msg{font-size:.8rem;color:#c0392b;margin:4px 0 0}'
+      '.jt-photo-field{margin:8px 0 16px}' +
+      '.jt-photo-field .jt-photo-label{display:block;font-size:.85rem;font-weight:500;color:#3a4047;margin:0 0 8px}' +
+      '.jt-photo-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}' +
+      '.jt-photo-add{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border:1.5px dashed #b9c0c8;border-radius:10px;background:#fff;color:#3a4047;cursor:pointer;font-size:.9rem;font-weight:600;box-sizing:border-box}' +
+      '.jt-photo-add:hover,.jt-photo-add:focus-within{border-color:#e7161f;color:#e7161f}' +
+      '.jt-photo-add input{position:absolute;opacity:0;width:1px;height:1px}' +
+      '.jt-photo-add svg{width:22px;height:22px;flex:none}' +
+      '.jt-thumbs{display:flex;gap:10px;flex-wrap:wrap}' +
+      '.jt-thumb{position:relative;width:46px;height:46px;border-radius:8px;background:#eceff2;flex:none}' +
+      '.jt-thumb img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}' +
+      '.jt-thumb-ph{display:grid;place-items:center;width:100%;height:100%;color:#7a8591;font-size:.62rem;font-weight:700}' +
+      '.jt-thumb-x{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border:0;border-radius:50%;background:#1b1b1c;color:#fff;font-size:15px;line-height:24px;padding:0;cursor:pointer;box-shadow:0 0 0 2px #fff}' +
+      '.jt-photo-msg{font-size:.8rem;color:#c0392b;margin:8px 0 0}'
     ));
     document.head.appendChild(st);
   }
+
+  var CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.2-1.8A1 1 0 0 1 9.5 4.7h3"/><path d="M20 11v6.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-9"/><circle cx="12" cy="13" r="3.2"/><path d="M18.5 3v4M16.5 5h4"/></svg>';
 
   function addField(form) {
     if (form.querySelector('.jt-photo-field')) return;
     var btn = form.querySelector('button[type=submit], input[type=submit]');
     if (!btn) return;
-    var uid = 'jtPhotos' + Math.random().toString(36).slice(2, 7);
     var wrap = document.createElement('div');
     wrap.className = 'jt-photo-field';
     wrap.innerHTML =
-      '<label for="' + uid + '">' + TEXT.label + '</label>' +
-      '<span class="jt-photo-hint">' + TEXT.hint + '</span>' +
-      '<input type="file" id="' + uid + '" accept="image/*" multiple>' +
-      '<div class="jt-photo-list" aria-live="polite"></div>' +
+      '<span class="jt-photo-label">' + TEXT.label + '</span>' +
+      '<div class="jt-photo-row">' +
+        '<label class="jt-photo-add"><input type="file" accept="image/*" multiple>' + CAMERA + '<b>' + TEXT.button + '</b></label>' +
+        '<div class="jt-thumbs" aria-live="polite"></div>' +
+      '</div>' +
       '<div class="jt-photo-msg" hidden></div>';
     // Sit directly above the button (or above the wrapper the button is in, if it is the only thing there)
     var anchor = btn;
@@ -103,18 +112,52 @@
     anchor.parentNode.insertBefore(wrap, anchor);
 
     var input = wrap.querySelector('input');
-    var list = wrap.querySelector('.jt-photo-list');
+    var thumbs = wrap.querySelector('.jt-thumbs');
     var msg = wrap.querySelector('.jt-photo-msg');
+    var chosen = [];
+    var urls = [];
+    picked.set(form, chosen);
+
+    function isImg(f) { return /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|gif)$/i.test(f.name); }
+    function same(a, b) { return a.name === b.name && a.size === b.size && a.lastModified === b.lastModified; }
+
+    function render(note) {
+      urls.forEach(function (u) { URL.revokeObjectURL(u); });
+      urls = [];
+      thumbs.innerHTML = '';
+      chosen.forEach(function (f, i) {
+        var t = document.createElement('div');
+        t.className = 'jt-thumb';
+        var img = new Image();
+        var u = URL.createObjectURL(f); urls.push(u);
+        img.alt = '';
+        img.onerror = function () {   // e.g. a format the browser cannot preview: still sent, just no preview
+          var ph = document.createElement('div'); ph.className = 'jt-thumb-ph'; ph.textContent = 'PHOTO';
+          if (img.parentNode) img.parentNode.replaceChild(ph, img);
+        };
+        img.src = u;
+        var x = document.createElement('button');
+        x.type = 'button'; x.className = 'jt-thumb-x'; x.textContent = '\u00d7';
+        x.setAttribute('aria-label', 'Remove photo ' + f.name);
+        x.addEventListener('click', function () { chosen.splice(i, 1); render(''); });
+        t.appendChild(img); t.appendChild(x);
+        thumbs.appendChild(t);
+      });
+      msg.textContent = note || ''; msg.hidden = !note;
+    }
+
     input.addEventListener('change', function () {
       var all = Array.prototype.slice.call(input.files || []);
-      var imgs = all.filter(function (f) { return /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|gif)$/i.test(f.name); });
       var note = '';
+      var imgs = all.filter(isImg);
       if (all.length && !imgs.length) note = TEXT.notImage;
-      else if (imgs.length > MAX_PHOTOS) { note = TEXT.tooMany; imgs = imgs.slice(0, MAX_PHOTOS); }
-      picked.set(form, imgs);
-      list.textContent = imgs.map(function (f) { return f.name + ' (' + fmt(f.size) + ')'; }).join(', ');
-      msg.textContent = note; msg.hidden = !note;
-      if (!imgs.length) input.value = '';
+      imgs.forEach(function (f) {
+        if (chosen.some(function (c) { return same(c, f); })) return;      // already added
+        if (chosen.length >= MAX_PHOTOS) { note = TEXT.tooMany; return; }
+        chosen.push(f);
+      });
+      input.value = '';   // so the same photo can be picked again after removing it
+      render(note);
     });
   }
 
