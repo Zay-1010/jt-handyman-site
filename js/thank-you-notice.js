@@ -16,11 +16,11 @@
 
   var TEXT = {
     lastdays: {
-      lede:  'We&rsquo;ve got your job brief. Our tradies are on a break from 18 Dec, but our office team is still looking after enquiries, so we&rsquo;ll be in touch. Quotes may be slower over the break.',
+      lede:  'We&rsquo;ve got your job brief. Our tradies are on break from 18 Dec, but our office team is still looking after enquiries, so we&rsquo;ll be in touch. Quotes may be slower over the break.',
       step2: '<strong>We contact you.</strong> Our office team is looking after enquiries over the break, so we&rsquo;ll be in touch. Quotes may be slower than usual.'
     },
     closed: {
-      lede:  'We&rsquo;ve got your job brief. Our tradies are on a break until 3 Jan, but our office team is still looking after enquiries, so we&rsquo;ll be in touch. Quotes may be slower over the break.',
+      lede:  'We&rsquo;ve got your job brief. Our tradies are on break until 3 Jan, but our office team is still looking after enquiries, so we&rsquo;ll be in touch. Quotes may be slower over the break.',
       step2: '<strong>We contact you.</strong> Our office team is looking after enquiries over the break, so we&rsquo;ll be in touch. Quotes may be slower than usual.'
     }
   };

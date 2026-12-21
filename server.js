@@ -494,6 +494,42 @@ app.get('/api/photo/:uuid', async (req, res) => {
   }
 });
 
+// ---- Photo upload for the callback ("Job Brief") form ----
+// Issues short-lived tokens so the browser can send photos DIRECTLY to Vercel
+// Blob (the files never pass through this server, so there is no 4.5 MB limit).
+// The page then sends the photo links to the Zapier hook along with the form,
+// and the Zap puts them on the ServiceM8 job. Same approach as the new website.
+//
+// Needs: a public Blob store on the Vercel project (adds BLOB_READ_WRITE_TOKEN)
+// and the "@vercel/blob" package (npm install @vercel/blob). The package is
+// loaded only when this route is used, so a missing package can never stop the
+// rest of the server (ticker, recent jobs, gallery) from running.
+const BRIEF_UPLOAD_OK_HOST = /(^|\.)jthandymansolutionz\.com\.au$|\.vercel\.app$|^localhost(:\d+)?$/;
+const BRIEF_MAX_BYTES = 15 * 1024 * 1024; // 15 MB per photo (the page shrinks photos to well under 1 MB)
+
+app.post('/api/brief-upload', async (req, res) => {
+  try {
+    const origin = req.headers.origin || '';
+    if (origin && !BRIEF_UPLOAD_OK_HOST.test(origin.replace(/^https?:\/\//, ''))) {
+      return res.status(403).json({ error: 'Origin not allowed' });
+    }
+    const { handleUpload } = require('@vercel/blob/client');
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+    const json = await handleUpload({
+      body,
+      request: req,
+      onBeforeGenerateToken: async (pathname) => {
+        if (!/^brief\//.test(pathname)) throw new Error('Invalid upload path');
+        return { allowedContentTypes: ['image/*', 'application/pdf'], maximumSizeInBytes: BRIEF_MAX_BYTES, addRandomSuffix: true };
+      },
+    });
+    return res.json(json);
+  } catch (err) {
+    console.error('[brief-upload] error:', err.message);
+    return res.status(400).json({ error: err.message || 'Upload could not be started' });
+  }
+});
+
 // Only actually start listening when run locally (node server.js).
 // On Vercel, the platform imports this file and calls the exported
 // app directly — it never runs this block.
