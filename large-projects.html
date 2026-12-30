@@ -248,7 +248,18 @@ body, p, li, .lede, .chip, .card, .docket{ font-family:'Rubik', Arial, sans-seri
 select:required:invalid,select:has(option[value=""]:checked){color:#98a1ab}
 select option{color:#1b1b1c}
 form input::placeholder,form textarea::placeholder{color:#a3abb5;opacity:1}</style>
-<style id="lp-large">.faq-grid{grid-template-columns:repeat(2,1fr)}@media(max-width:640px){.faq-grid{grid-template-columns:1fr}}</style>
+<style id="lp-large">.faq-grid{grid-template-columns:repeat(2,1fr)}@media(max-width:640px){.faq-grid{grid-template-columns:1fr}}
+.path-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;max-width:900px;margin:0 auto}
+@media(max-width:640px){.path-grid{grid-template-columns:1fr}}
+.path-card{display:block;text-decoration:none;color:inherit}
+.path-card .card-body{padding:26px}
+.path-card .path-link{display:inline-block;margin-top:10px;font-weight:700;color:#e7161f}
+.list-block{max-width:1100px;margin:64px auto 0;scroll-margin-top:90px}
+#projects,#recent-projects{scroll-margin-top:80px}
+.ba-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ba-pair .photo-frame{position:relative;border-radius:10px}
+.ba-tag{position:absolute;left:8px;top:8px;background:#0c0d0f;color:#fff;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.25rem .6rem;border-radius:999px}
+.ba-meta{margin:10px 0 0;font-size:.85rem;color:#5a6472}</style>
 </head>
 <body><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KQXG8LXC"height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="top-strip" id="top-bar">Larger projects · JT Handyman Solutionz · Melbourne-wide</div>
@@ -344,7 +355,7 @@ setTimeout(function () {
           <form id="callbackForm" onsubmit="submitCallbackForm(event);">
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:.85rem;font-weight:600;margin-bottom:4px;">What type of repair or maintenance do you need help with?</label>
-            <select name="job_type" required style="width:100%;padding:10px 12px;border:1px solid #d7dce1;border-radius:8px;font-size:.88rem;background:#fff;box-sizing:border-box;"><option value="">Choose the closest match</option><option>Property maintenance</option><option>Doors &amp; windows</option><option>Roofing &amp; gutters</option><option>Painting &amp; plaster repairs</option><option>Bathroom &amp; kitchen repairs</option><option>Plumbing</option><option>Electrical</option><option>Decks, fencing &amp; outdoor</option><option>Flooring &amp; tiling</option><option>Pre-sale repairs &amp; renovations</option><option>Compliance &amp; safety</option><option>Insurance &amp; emergency repairs</option><option>Multiple jobs (send us your list)</option><option>Other</option></select>
+            <select name="job_type" required style="width:100%;padding:10px 12px;border:1px solid #d7dce1;border-radius:8px;font-size:.88rem;background:#fff;box-sizing:border-box;"><option value="">Choose the closest match</option><option>Property maintenance</option><option>Doors &amp; windows</option><option>Roofing &amp; gutters</option><option>Painting &amp; plaster repairs</option><option>Bathroom &amp; kitchen repairs</option><option>Plumbing</option><option>Electrical</option><option>Decks, fencing &amp; outdoor</option><option>Flooring &amp; tiling</option><option>Pre-sale repairs &amp; renovations</option><option>Compliance &amp; safety</option><option>Insurance &amp; emergency repairs</option><option>Multiple jobs (send us your list)</option><option>Renovation or upgrade</option><option>Other</option></select>
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:.85rem;font-weight:600;margin-bottom:4px;">Anything we should know? (optional)</label>
@@ -413,6 +424,37 @@ setTimeout(function () {
   </div>
 </section>
 
+<!-- 3b. WHAT KIND OF PROJECT? + LIST PATH -->
+<section class="section band-white" id="project-type">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Two ways to start</span>
+      <h2>What kind of <span class="accent">project</span> do you have?</h2>
+    </div>
+    <div class="path-grid">
+      <a class="card path-card" href="#project-list"><div class="card-body"><h3>A list of jobs, one project</h3><p>Pre-sale touch-ups, a rental refresh or a backlog of repairs, planned together instead of booked one by one.</p><span class="path-link">See how it works &darr;</span></div></a>
+      <a class="card path-card" href="#projects"><div class="card-body"><h3>A renovation or upgrade</h3><p>A bathroom, kitchen, deck or outdoor area, with the trades sequenced so the work runs in the right order.</p><span class="path-link">See the projects we take on &darr;</span></div></a>
+    </div>
+
+    <div class="list-block" id="project-list">
+      <div class="section-head">
+        <span class="eyebrow">Got a list of jobs?</span>
+        <h2>Send us the whole list. We'll plan it as <span class="accent">one project.</span></h2>
+        <p>List everything that needs doing, big or small, and we'll look at it as one job instead of several separate call-outs.</p>
+      </div>
+      <div class="grid grid-4">
+        <div class="text-center"><div class="step-num" style="margin-bottom:12px;">1</div><h3>Send your list</h3><p>Add every job you can think of, with photos if you have them.</p></div>
+        <div class="text-center"><div class="step-num" style="margin-bottom:12px;">2</div><h3>We look first</h3><p>Where a job needs it, a JT tradesperson inspects on site ($99, credited if you go ahead).</p></div>
+        <div class="text-center"><div class="step-num" style="margin-bottom:12px;">3</div><h3>One itemised quote</h3><p>Every job priced clearly in a single written quote.</p></div>
+        <div class="text-center"><div class="step-num" style="margin-bottom:12px;">4</div><h3>One team, right order</h3><p>We schedule the trades in the order they need to happen, with one point of contact.</p></div>
+      </div>
+      <div class="text-center" style="margin-top:28px;">
+        <a href="javascript:void(0)" onclick="openCallbackModal('list_section');" class="btn btn-primary">Send Us Your List</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- 4. LARGER PROJECTS WE TAKE ON -->
 <section class="section band-grey" id="projects" style="scroll-margin-top:80px;">
   <div class="container">
@@ -446,6 +488,37 @@ setTimeout(function () {
       <p style="font-weight:700;">That's why larger jobs often start with a site inspection, not a guess.</p>
     </div>
     <div class="photo-frame"><img src="img/Bathroom_wall_tiling.jpg" alt="Large-format wall tiling being installed by JT Handyman Solutionz" loading="lazy"></div>
+  </div>
+</section>
+
+<!-- 5b. RECENT LARGER JOBS (before and after) -->
+<section class="section band-grey" id="recent-projects">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Recent larger jobs</span>
+      <h2>Before and after</h2>
+      <p>Real JT jobs. Job type, suburb and month shown.</p>
+    </div>
+    <div class="grid grid-2" style="gap:24px;max-width:1000px;margin:0 auto;">
+      <div class="card"><div class="card-body" style="padding:18px;">
+        <div class="ba-pair">
+          <div class="photo-frame"><img src="img/work/case_StKildaEast_ceiling_before.webp" alt="Cracked and damaged plaster on a stairwell wall before repair, St Kilda East" loading="lazy"><span class="ba-tag">Before</span></div>
+          <div class="photo-frame"><img src="img/work/case_StKildaEast_ceiling_after.webp" alt="The same stairwell wall after the plaster was repaired and finished, St Kilda East" loading="lazy"><span class="ba-tag">After</span></div>
+        </div>
+        <h3 style="margin-top:14px;">Water-damaged plaster repair</h3>
+        <p style="margin:6px 0 0;">Damaged plaster repaired and finished smooth.</p>
+        <p class="ba-meta">St Kilda East &middot; November 2026</p>
+      </div></div>
+      <div class="card"><div class="card-body" style="padding:18px;">
+        <div class="ba-pair">
+          <div class="photo-frame"><img src="img/work/case_NorthMelbourne_wall_before.webp" alt="Exposed brick wall in a room before the wall was repaired, North Melbourne" loading="lazy"><span class="ba-tag">Before</span></div>
+          <div class="photo-frame"><img src="img/work/case_NorthMelbourne_wall_after.webp" alt="The same wall after it was repaired and finished, North Melbourne" loading="lazy"><span class="ba-tag">After</span></div>
+        </div>
+        <h3 style="margin-top:14px;">Moisture-damaged wall and plaster</h3>
+        <p style="margin:6px 0 0;">Damaged wall repaired and finished.</p>
+        <p class="ba-meta">North Melbourne &middot; November 2026</p>
+      </div></div>
+    </div>
   </div>
 </section>
 
@@ -598,6 +671,9 @@ setTimeout(function () {
       <div class="card"><div class="card-body"><h3>What happens after the quote?</h3><p>You receive an itemised written quote. If you'd like to go ahead, we schedule the work and you have one point of contact through to the finish. The decision is yours.</p></div></div>
       <div class="card"><div class="card-body"><h3>What if the job turns out smaller than expected?</h3><p>We'll tell you honestly. If the scope is smaller, the quote will reflect that and we can talk through your options.</p></div></div>
       <div class="card"><div class="card-body"><h3>Can I send photos first?</h3><p>Yes. Photos help us plan, and they're a good place to start even if a site inspection turns out to be needed.</p></div></div>
+      <div class="card"><div class="card-body"><h3>Can you handle the whole project?</h3><p>Yes. JT's in-house team covers the trades on the job, and you have one point of contact from the first look through to the finish.</p></div></div>
+      <div class="card"><div class="card-body"><h3>Who manages the trades?</h3><p>We do. We schedule the trades in the order they need to happen, so you don't have to coordinate them yourself.</p></div></div>
+      <div class="card"><div class="card-body"><h3>What about licensed plumbing and electrical?</h3><p>Where the law requires it, plumbing, electrical and other regulated work is carried out by licensed tradespeople. We coordinate them with the rest of the job, so it stays one team and one point of contact for you.</p></div></div>
     </div>
   </div>
 </section>
